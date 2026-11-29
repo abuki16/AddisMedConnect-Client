@@ -3,6 +3,20 @@
   command = "npm run build"
   publish = "dist/AddisMedConnect-client/browser"
 
+# Proxy /api requests to Render backend
+[[redirects]]
+  from = "/api/*"
+  to = "https://addismedconnect-server.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Proxy /hubs requests to Render backend (SignalR)
+[[redirects]]
+  from = "/hubs/*"
+  to = "https://addismedconnect-server.onrender.com/hubs/:splat"
+  status = 200
+  force = true
+
 # SPA rewrite rule: Ensures page reloads on /login, /triage, etc. work without 404 errors
 [[redirects]]
   from = "/*"
