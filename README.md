@@ -1,129 +1,107 @@
-# 🚑 AddisMedConnect — Metropolitan Emergency Medical & Bed Coordination Grid
+# AddisMedConnect
 
-[![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white)](https://angular.dev/)
-[![.NET 10](https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![SignalR](https://img.shields.io/badge/SignalR-Real--Time_WebSockets-007c75?style=for-the-badge&logo=socketdotio&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/signalr)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://www.netlify.com/)
-[![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-addismedconnect.netlify.app-007c75?style=flat-square)](https://addismedconnect.netlify.app)
+[![Angular](https://img.shields.io/badge/Angular-v19-DD0031?style=flat-square&logo=angular&logoColor=white)](https://angular.dev/)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-316192?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![SignalR](https://img.shields.io/badge/SignalR-WebSockets-007c75?style=flat-square)](https://dotnet.microsoft.com/apps/aspnet/signalr)
+[![Netlify](https://img.shields.io/badge/Hosting-Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)](https://www.netlify.com/)
+[![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=white)](https://render.com/)
 
-> **AddisMedConnect** is a real-time, metropolitan-scale emergency medical dispatch, trauma bed coordination, and ambulance telemetry platform built for the Addis Ababa healthcare ecosystem. It bridges the national **907 Emergency Hotline** with major referral hospitals to eliminate patient diversion, reduce intake wait times, and maximize ICU bed utilization.
-
----
-
-## 📌 Executive Summary & Real-World Impact
-
-In large metropolitan healthcare systems like Addis Ababa, emergency response delays frequently lead to preventable patient mortality. Traditional coordination relies on slow phone trees, resulting in ambulances arriving at facilities with zero available ICU or trauma beds.
-
-**AddisMedConnect solves this through a unified digital grid:**
-- **Zero-Delay Bed Reservation**: The 907 Dispatcher locks an emergency or ICU bed at the closest capable hospital the moment the call is triaged.
-- **Satellite Fleet Telemetry**: Live GPS tracking adapted for the Addis Ababa plateau elevation (2,355m ASL) with automated ETA calculations.
-- **ETAT Standardized Clinical Triage**: Emergency Triage Assessment and Treatment intake protocols with real-time vital sign charting.
-- **Accelerated Bed Turnover**: Digital discharge workflows with sanitization lifecycle tracking (`Occupied` $\rightarrow$ `Cleaning` $\rightarrow$ `Available`).
+A real-time metropolitan emergency medical dispatch, bed coordination, and ambulance telemetry platform built for the Addis Ababa healthcare network. The system connects the national **907 Emergency Hotline** with major referral hospitals to eliminate ambulance diversions, ensure pre-arrival bed reservations, and accelerate clinical triage.
 
 ---
 
-## 🏗️ System Architecture
+## Live Deployments
 
-The platform is designed following **Enterprise Clean Architecture** and reactive front-end principles:
+- **Web Application**: [https://addismedconnect.netlify.app](https://addismedconnect.netlify.app)
+- **Backend API Engine**: [https://addismedconnect-server.onrender.com](https://addismedconnect-server.onrender.com)
+- **Interactive API Documentation**: [https://addismedconnect-server.onrender.com/scalar/v1](https://addismedconnect-server.onrender.com/scalar/v1)
+
+---
+
+## Core Capabilities
+
+- **Centralized 907 Dispatch (`/dispatch`)**: Emergency call intake with caller sub-city geocoding, triage categorization (Red/Yellow/Green), and automated closest hospital bed reservation.
+- **Resource Assignment (`/assign-resources/:incidentNumber`)**: Real-time matching between active emergency incidents, nearby available trauma beds, and nearest ready ambulance units.
+- **Clinical Triage Station (`/triage`)**: Hospital intake interface utilizing WHO/ETAT protocols with dynamic vital sign recording (BP, Pulse, SpO2, RR, AVPU) and direct bed admission.
+- **Ambulance Telemetry Console (`/driver`)**: Driver portal providing simulated satellite GPS tracking across the Addis Ababa plateau (2,355m ASL), turn-by-turn routing, and live transit state updates (`Dispatched` → `InTransit` → `ArrivedAtTriage`).
+- **Discharge & Bed Flow (`/discharge`)**: Patient discharge management and bed sanitization lifecycle tracking (`Occupied` → `Cleaning` → `Available`).
+- **Administrative Governance (`/admin`)**: Network-wide oversight of referral hospitals, wards, bed inventories, ambulance fleet allocations, staff provisioning, and an authenticated staff support ticket inbox.
+
+---
+
+## Frontend Architecture
+
+The client application is built with modern Angular using standalone components and clean reactive patterns:
 
 ```
-AddisMedConnect/
-├── AddisMedConnect.Api/             # ASP.NET Core 10 Web API, SignalR Hubs, Rate Limiting
-├── AddisMedConnect.Application/     # CQRS/Service Layer, Business Rules, DTOs, Validation
-├── AddisMedConnect.Domain/          # Core Domain Entities, Enums (UserRole, BedStatus)
-├── AddisMedConnect.Infrastructure/  # EF Core, PostgreSQL Persistence, Migrations, HybridCache
-└── AddisMedConnect-client/          # Angular 19 SPA, Standalone Components, Signals, SCSS
+src/app/
+├── core/              # Auth state, guards, HTTP interceptors, API configuration, toast notifications
+├── features/          # Domain-specific modules (Emergency call intake, resource assignment)
+├── pages/             # Route-level views (Login, Dispatch, Triage, Driver, Discharge, Admin)
+│   ├── login/         # Modular 3-file landing page (login.component.ts, .html, .scss)
+│   ├── admin/         # Hospital, user, bed, and fleet management consoles
+│   ├── driver/        # Mobile-ready driver GPS telemetry screen
+│   └── triage/        # Clinical vitals intake and ward admission board
+└── environments/      # Environment-specific API & SignalR hub endpoints
 ```
 
-### High-Level Data Flow:
-```mermaid
-flowchart LR
-    Caller([Citizen / Caller]) -->|Dials 907| Dispatcher[907 Central Dispatcher]
-    Dispatcher -->|Reserve Bed & Dispatch| Backend[(ASP.NET Core 10 API)]
-    Backend <-->|SignalR WebSockets| Triage[Hospital Triage Nurse]
-    Backend <-->|GPS Telemetry| Fleet[Ambulance Crew]
-    Backend <-->|Turnaround State| Discharge[Discharge Clerk]
-    Backend --> DB[(PostgreSQL Database)]
-```
+### Key Technical Implementations:
+- **Angular Signals & Reactive Forms**: Fine-grained reactive UI updates without unnecessary change detection cycles.
+- **Bi-Directional WebSockets**: Direct integration with `@microsoft/signalr` hubs (`/hubs/beds`, `/hubs/emergency`) for sub-second updates across all connected stations.
+- **Leaflet GIS Integration**: Interactive maps rendering hospital coordinates and vehicle paths across Addis Ababa.
+- **Role-Based Guards**: Strict route protection via `roleGuard` ensuring staff can only access their designated operational console.
+- **Responsive Layout**: Designed with CSS Grid and Flexbox to support phone screens for drivers, tablets for bedside nurses, and multi-monitor layouts for central dispatchers.
 
 ---
 
-## 🧑‍⚕️ Role-Based Operational Workflows
+## Tech Stack
 
-The system enforces strict **Role-Based Access Control (RBAC)** across five distinct institutional personas:
-
-| Role | Operational Scope | Key Capabilities |
-| :--- | :--- | :--- |
-| **🚨 907 Dispatcher** | Metropolitan Intake | Call intake, patient priority categorization (Red/Yellow/Green), automated closest hospital bed lock, unit assignment. |
-| **🩺 Triage Nurse** | Hospital Emergency Department | Real-time arrival notifications, ETAT clinical intake, dynamic vital signs tracking (BP, HR, SpO2, RR, AVPU), direct bed admission. |
-| **🚑 Ambulance Driver** | Fleet Telemetry | Real-time GPS coordinate broadcasts, plateau altitude tracking, turn-by-turn routing to receiving facility. |
-| **📋 Discharge Clerk** | Bed Flow Optimization | Discharge summary logging, rapid bed clearing, sanitization handoff to environmental services. |
-| **🛡️ System / Hospital Admin** | Governance & Registry | Referral hospital management, user provisioning, real-time telemetry audit logs, authenticated staff issue ticket review. |
-
----
-
-## 🔒 Access & Security Policy
-
-AddisMedConnect enforces strict institutional access control. Accounts are provisioned exclusively by authorized Hospital IT Administrators. Public registration is closed to maintain clinical data integrity and patient telemetry compliance. Evaluation access can be granted upon institutional request.
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend Framework** | Angular (Standalone Components, Signals, Router) |
+| **UI Components & Styles** | Angular Material, SCSS, Material Symbols |
+| **Mapping & GIS** | Leaflet, OpenStreetMap tiles |
+| **Real-Time Client** | `@microsoft/signalr` |
+| **Backend Framework** | ASP.NET Core (.NET 10 Web API, Clean Architecture) |
+| **Database & ORM** | PostgreSQL 16, Entity Framework Core 10 |
+| **Authentication & Security**| JWT Bearer Tokens, Role-Based Access Control, Rate Limiting |
+| **Deployment & CI/CD** | Netlify (SPA Routing via `netlify.toml`), Render (Docker) |
 
 ---
 
-## ⚡ Technical Highlights & Best Practices
-
-- **Reactive State & Signals**: Built using modern Angular Signals and Reactive Forms with real-time UI synchronization.
-- **WebSocket Streaming**: Powered by ASP.NET Core SignalR (`/hubs/beds`, `/hubs/emergency`) for sub-second citywide updates.
-- **Enterprise Security**:
-  - PBKDF2 Password Hashing with salt.
-  - JWT Authentication with claims-based authorization.
-  - Rate Limiting via `Microsoft.AspNetCore.RateLimiting` (Fixed window on auth to prevent credential stuffing; token bucket on API).
-  - Progressive Account Lockout with auto-unlocking security countdowns.
-  - Structured Security Headers (`nosniff`, `DENY` framing, strict referrer policies).
-- **Two-Level Hybrid Caching**: In-memory L1 cache + L2 serialization via `Microsoft.Extensions.Caching.Hybrid` to protect database queries under emergency spikes.
-
----
-
-## 🚀 Local Development Setup
+## Local Development Setup
 
 ### Prerequisites
-- Node.js (v20+ or v24)
-- .NET 10 SDK
-- PostgreSQL (v15+)
+- Node.js (v20 or v22)
+- npm (v10+)
+- Angular CLI (`npm install -g @angular/cli`)
 
-### 1. Clone Repositories
+### Quickstart
 ```bash
-git clone https://github.com/your-username/AddisMedConnect.git
-git clone https://github.com/your-username/AddisMedConnect-client.git
-```
+# 1. Clone the repository
+git clone https://github.com/abuki16/AddisMedConnect-Client.git
+cd AddisMedConnect-Client
 
-### 2. Run the Backend API
-```bash
-cd AddisMedConnect/AddisMedConnect.Api
-dotnet restore
-dotnet run
-```
-*API runs at `http://localhost:5000` or `https://localhost:5001`. Migrations and hospital seed data run automatically on startup.*
-
-### 3. Run the Frontend Client
-```bash
-cd AddisMedConnect-client
+# 2. Install dependencies
 npm install
+
+# 3. Start local development server
 npm start
 ```
-*Web app runs at `http://localhost:4200/`.*
+
+The application runs locally at `http://localhost:4200/`.
 
 ---
 
-## 🌐 Production Deployment
+## Security & Access Control
 
-- **Frontend**: Deployed on **Netlify** with automated SPA rewrite rules (`netlify.toml`).
-- **Backend**: Containerized via multi-stage **Docker** build and deployed on **Render**.
-- **Database**: Managed **PostgreSQL** on Render with automatic EF Core schema synchronization.
+Access to operational portals requires institutional credentials provisioned by authorized facility administrators. All API requests pass through token-based authentication with claims validation, and sensitive endpoints are protected by server-side rate limiters.
 
 ---
 
-## 📄 License & Attribution
+## Author
 
-Designed and developed for the **Addis Ababa Health Bureau** emergency medical services modernization initiative.
-Developed by **Sultan Husen** · [GitHub](https://github.com/your-username) · [LinkedIn](https://linkedin.com)
+Developed by **Sultan Husen**  
+GitHub: [@abuki16](https://github.com/abuki16)
