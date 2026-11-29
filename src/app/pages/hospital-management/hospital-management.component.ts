@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, ChangeDetectorRef, NgZone, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, NgZone, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -21,6 +21,8 @@ export interface HospitalItem {
   availableBeds: number;
 }
 
+import { ProfileMenuComponent } from '../../components/profile-menu/profile-menu.component';
+
 @Component({
   selector: 'app-hospital-management',
   standalone: true,
@@ -29,6 +31,7 @@ export interface HospitalItem {
     ReactiveFormsModule,
     FormsModule,
     RouterLink,
+    ProfileMenuComponent,
   ],
   templateUrl: './hospital-management.component.html',
   styleUrl: './hospital-management.component.scss',

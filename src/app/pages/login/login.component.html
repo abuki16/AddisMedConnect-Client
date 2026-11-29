@@ -1,0 +1,376 @@
+<main class="login-shell">
+  <!-- TOP AUTHORITATIVE GOVERNMENT APEX BAR -->
+  <header class="gov-apex-bar">
+    <div class="gov-seal-group">
+      <div class="gov-crest-badge">
+        <mat-icon class="crest-svg-icon">local_hospital</mat-icon>
+      </div>
+      <div class="gov-crest-text">
+        <span class="gov-republic">FEDERAL DEMOCRATIC REPUBLIC OF ETHIOPIA</span>
+        <span class="gov-ministry">MINISTRY OF HEALTH · ADDIS ABABA EMERGENCY MEDICAL NETWORK</span>
+      </div>
+    </div>
+
+    <div class="gov-apex-actions">
+      <div class="gov-security-pill">
+        <span class="security-dot"></span>
+        <mat-icon class="shield-mini">verified_user</mat-icon>
+        <span>GRID: OPERATIONAL</span>
+      </div>
+
+      <button
+        type="button"
+        class="btn-apex-signin"
+        (click)="auth.isLoggedIn() ? continueToDashboard() : openAuthModal()"
+      >
+        <mat-icon>{{ auth.isLoggedIn() ? 'dashboard' : 'login' }}</mat-icon>
+        <span>{{ auth.isLoggedIn() ? 'Dashboard' : 'Staff Sign In' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- DUAL-COLUMN HERO & SIGN-IN SECTION -->
+  <section class="portal-main-section">
+    <div class="portal-container">
+      <!-- LEFT COLUMN: SYSTEM OVERVIEW & METRICS -->
+      <div class="portal-left-column">
+        <div class="network-badge">
+          <span class="pulse-beacon"></span>
+          <span>METROPOLITAN CRITICAL CARE &amp; TELEMETRY GRID</span>
+        </div>
+
+        <h1 class="hero-title">Emergency Care, Connected.</h1>
+        <p class="hero-lead">
+          Unified Emergency Referral, Real-Time Bed Coordination &amp; Ambulance Telemetry Network for Addis Ababa Healthcare Facilities.
+        </p>
+
+        <!-- HERO ACTIONS GROUP -->
+        <div class="hero-actions-group">
+          <a href="#services" class="btn-hero-explore">
+            <span>Explore Clinical Capabilities</span>
+            <mat-icon>arrow_downward</mat-icon>
+          </a>
+        </div>
+
+        <!-- KEY OPERATIONAL STATS METRICS STRIP -->
+        <div class="hero-metrics-strip">
+          <div class="hero-stat-card">
+            <span class="stat-number">12</span>
+            <span class="stat-caption">Referral Centers</span>
+          </div>
+          <div class="hero-stat-card">
+            <span class="stat-number">&lt; 3m</span>
+            <span class="stat-caption">907 Target Intake</span>
+          </div>
+          <div class="hero-stat-card">
+            <span class="stat-number">2,355m</span>
+            <span class="stat-caption">Plateau Telemetry</span>
+          </div>
+          <div class="hero-stat-card">
+            <span class="stat-number">24 / 7</span>
+            <span class="stat-caption">Live Telemetry</span>
+          </div>
+        </div>
+
+        <!-- SYSTEM TELEMETRY TICKER -->
+        <div class="system-telemetry-ribbon">
+          <div class="ticker-item">
+            <span class="t-dot live"></span>
+            <span>System Status: <strong>Operational</strong></span>
+          </div>
+          <div class="ticker-divider">·</div>
+          <div class="ticker-item">
+            <mat-icon class="ticker-mini-icon">hub</mat-icon>
+            <span>12 Referral Nodes Synced</span>
+          </div>
+          <div class="ticker-divider">·</div>
+          <div class="ticker-item">
+            <mat-icon class="ticker-mini-icon">speed</mat-icon>
+            <span>Latency: <strong>&lt; 45ms</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: METROPOLITAN COMMAND HUB SHOWCASE -->
+      <div class="portal-right-column">
+        <div class="command-hub-card">
+          <div class="hub-header">
+            <div class="hub-crest">
+              <mat-icon>health_and_safety</mat-icon>
+            </div>
+            <div>
+              <div class="hub-live-badge">
+                <span class="live-dot"></span>
+                <span>LIVE EMERGENCY GRID</span>
+              </div>
+              <h2 class="hub-title">Metropolitan Command Console</h2>
+            </div>
+          </div>
+
+          <p class="hub-desc">
+            Centralized medical dispatch, real-time hospital bed registry, and satellite vehicle tracking for Addis Ababa trauma centers.
+          </p>
+
+          <!-- LIVE OPERATIONAL FEEDS -->
+          <div class="hub-status-grid">
+            <div class="status-feed-row">
+              <div class="feed-icon-box dispatch">
+                <mat-icon>emergency</mat-icon>
+              </div>
+              <div class="feed-detail">
+                <div class="feed-headline">
+                  <span class="feed-name">907 Central Dispatch</span>
+                  <span class="feed-badge live">ONLINE</span>
+                </div>
+                <p class="feed-meta">Automated triage intake &amp; closest facility matching</p>
+              </div>
+            </div>
+
+            <div class="status-feed-row">
+              <div class="feed-icon-box beds">
+                <mat-icon>hotel</mat-icon>
+              </div>
+              <div class="feed-detail">
+                <div class="feed-headline">
+                  <span class="feed-name">Live Bed Coordination</span>
+                  <span class="feed-badge success">SYNCED</span>
+                </div>
+                <p class="feed-meta">Instant ICU, trauma &amp; emergency bed reservation</p>
+              </div>
+            </div>
+
+            <div class="status-feed-row">
+              <div class="feed-icon-box fleet">
+                <mat-icon>near_me</mat-icon>
+              </div>
+              <div class="feed-detail">
+                <div class="feed-headline">
+                  <span class="feed-name">Ambulance Fleet GIS</span>
+                  <span class="feed-badge live">TRACKING</span>
+                </div>
+                <p class="feed-meta">Satellite GPS positioning across Addis Ababa plateau</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE TELEMETRY STATUS BAR (CLEAN MONITOR FOOTER - NO REDUNDANT MIDDLE BUTTON) -->
+          <div class="hub-status-footer">
+            <div class="footer-status-pill">
+              <span class="live-pulse-dot"></span>
+              <span>12 / 12 Referral Nodes Synced</span>
+            </div>
+            <span class="footer-portal-hint">Staff Sign In via Top Portal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEDICATED AUTHENTICATION MODAL -->
+  <div
+    class="auth-modal-backdrop"
+    *ngIf="isAuthModalOpen"
+    (click)="closeAuthModal()"
+  >
+    <div class="official-auth-card auth-modal-dialog" (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="modal-close-btn"
+        (click)="closeAuthModal()"
+        aria-label="Close modal"
+      >
+        ✕
+      </button>
+
+      <div class="card-header-block">
+        <div class="auth-crest">
+          <mat-icon class="auth-crest-icon">lock</mat-icon>
+        </div>
+        <h2 class="card-title">Official Staff Portal</h2>
+        <p class="card-sub">
+          Authorized Emergency Medical, Dispatch &amp; Command Personnel
+        </p>
+      </div>
+
+      <!-- ACTIVE SESSION RESUME BANNER -->
+      <div class="authenticated-session-box" *ngIf="auth.isLoggedIn() && auth.user() as u">
+        <div class="auth-user-greeting">
+          <div class="user-avatar-badge">{{ (u.fullName || u.email).charAt(0).toUpperCase() }}</div>
+          <div>
+            <p class="user-name">Welcome back, {{ u.fullName || u.email }}</p>
+            <p class="user-meta">Designated Role: <strong>{{ u.role }}</strong></p>
+          </div>
+        </div>
+        <div class="session-actions">
+          <button mat-flat-button color="primary" type="button" (click)="continueToDashboard()">
+            <mat-icon>dashboard</mat-icon>
+            <span>Continue to Dashboard</span>
+          </button>
+          <button mat-stroked-button color="warn" type="button" (click)="signOut()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LOCKOUT WARNING -->
+      <div class="security-alert-box" *ngIf="lockoutMessage">
+        <mat-icon class="alert-icon">lock_clock</mat-icon>
+        <div class="alert-content">
+          <strong>Access Temporarily Restricted</strong>
+          <p>{{ lockoutMessage }}</p>
+          <div *ngIf="lockoutSeconds > 0" class="countdown-timer">
+            ⏱️ Retry allowed in: {{ formatRemainingTime(lockoutSeconds) }}
+          </div>
+        </div>
+      </div>
+
+      <!-- OFFICIAL CREDENTIALS SIGN IN FORM -->
+      <form
+        *ngIf="!auth.isLoggedIn()"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+        class="auth-form"
+      >
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Institutional Email or Staff ID</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="email"
+            placeholder="e.g. staff@addismedconnect.et"
+            autocomplete="username"
+          />
+          <mat-icon matPrefix>badge</mat-icon>
+          <mat-error *ngIf="form.get('email')?.hasError('required')">
+            Official institutional email or staff ID is required.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Security Password</mat-label>
+          <input
+            matInput
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="••••••••••••"
+            autocomplete="current-password"
+          />
+          <mat-icon matPrefix>lock_outline</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="'Toggle password visibility'"
+            tabindex="-1"
+          >
+            <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="form.get('password')?.hasError('required')">
+            Security password is required.
+          </mat-error>
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="submit-button"
+          [disabled]="form.invalid || loading"
+        >
+          <mat-spinner diameter="20" *ngIf="loading" class="button-spinner"></mat-spinner>
+          <mat-icon *ngIf="!loading">lock_open</mat-icon>
+          <span>{{ loading ? 'Verifying Institutional Identity…' : 'Sign In to Emergency Grid' }}</span>
+        </button>
+      </form>
+
+      <!-- RESTRICTED ACCESS & PROVISIONING POLICY -->
+      <div class="security-audit-notice">
+        <mat-icon class="notice-icon">shield</mat-icon>
+        <p>
+          <strong>RESTRICTED ACCESS:</strong> Accounts are provisioned exclusively by authorized Hospital IT Administrators. Public registration is closed for patient telemetry compliance.
+        </p>
+      </div>
+
+      <!-- OFFICIAL PORTAL FOOTER ADVISORY -->
+      <div class="auth-card-footer">
+        <span class="auth-footer-tag">FDRE Ministry of Health · Emergency Operations Network</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-WIDTH SPACIOUS SERVICES SHOWCASE -->
+  <section id="services" class="portal-services-section">
+    <div class="services-header-block">
+      <span class="section-eyebrow">CLINICAL &amp; EMERGENCY CAPABILITIES</span>
+      <h2 class="section-title">Integrated Metropolitan Healthcare Operations</h2>
+      <p class="section-sub">
+        From 907 emergency dispatch and live bed coordination to satellite ambulance telemetry and clinical triage across Addis Ababa.
+      </p>
+    </div>
+
+    <div class="services-grid">
+      <article class="service-card" *ngFor="let s of services">
+        <div class="card-top-bar">
+          <div class="service-pill">
+            <mat-icon class="service-pill-icon">{{ s.icon }}</mat-icon>
+            <span class="service-badge-text">{{ s.badge }}</span>
+          </div>
+        </div>
+
+        <h3 class="service-title">{{ s.title }}</h3>
+        <p class="service-tagline">{{ s.tagline }}</p>
+        <p class="service-description">{{ s.description }}</p>
+
+        <div class="service-metrics-grid">
+          <div class="metric-box" *ngFor="let m of s.metrics">
+            <span class="m-val">{{ m.value }}</span>
+            <span class="m-lbl">{{ m.label }}</span>
+          </div>
+        </div>
+
+        <ul class="capabilities-list">
+          <li *ngFor="let cap of s.capabilities">
+            <mat-icon class="check-icon">check_circle</mat-icon>
+            <span>{{ cap }}</span>
+          </li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- EMERGENCY CITIZEN CALLOUT BANNER -->
+  <section class="portal-hotline-banner">
+    <div class="hotline-inner">
+      <div class="hotline-badge">
+        <mat-icon class="phone-ring-icon">phone_in_talk</mat-icon>
+        <span>24/7 TOLL-FREE EMERGENCY CITIZEN HOTLINE</span>
+      </div>
+      <h2>Dial 907 for Immediate Emergency Medical Dispatch</h2>
+      <p>
+        Central emergency intake connecting citizens to Addis Ababa's closest equipped trauma center with pre-reserved hospital beds and rapid ambulance response.
+      </p>
+    </div>
+  </section>
+
+  <!-- PORTAL FOOTER -->
+  <footer class="portal-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>AddisMedConnect Metropolitan Emergency Network</strong>
+        <p>Federal Democratic Republic of Ethiopia · Ministry of Health · Addis Ababa Health Bureau</p>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="btn-footer-link" (click)="openAuthModal()">
+          Staff Sign In
+        </button>
+        <a href="mailto:support@moh.gov.et" class="btn-footer-link">
+          Institutional IT: support@moh.gov.et
+        </a>
+        <span class="footer-hotline">Emergency Dispatch: Dial 907</span>
+      </div>
+    </div>
+  </footer>
+</main>

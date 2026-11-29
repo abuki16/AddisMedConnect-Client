@@ -22,6 +22,8 @@
     "@angular/router": "^22.0.0",
     "@microsoft/signalr": "^10.0.11",
     "@ngrx/signals": "^22.0.0",
+    "@types/leaflet": "^1.9.23",
+    "leaflet": "^1.9.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

@@ -68,6 +68,14 @@ export class AuthService {
     );
   }
 
+  changePassword(currentPassword: string, newPassword: string, confirmPassword: string) {
+    return this.http.post<{ message: string }>(`${this.api}/change-password`, {
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
+  }
+
   completeLogin(response: LoginResponse): void {
     sessionStorage.setItem('amc_access_token', response.accessToken);
     sessionStorage.setItem('amc_user', JSON.stringify(response.user));

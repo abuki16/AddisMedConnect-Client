@@ -1,0 +1,91 @@
+<div class="map-card-wrapper">
+  <!-- Map Header Toolbar -->
+  <div class="map-toolbar" *ngIf="showFilterBar">
+    <div class="toolbar-title-group">
+      <span class="live-beacon"></span>
+      <div>
+        <h4>Addis Ababa Metropolitan Emergency Telemetry</h4>
+        <small class="map-sub">Live Hospital Bed Capacity &amp; Real-Time Ambulance Fleet Tracking</small>
+      </div>
+    </div>
+
+    <div class="toolbar-controls">
+      <!-- Layer Filter Toggles -->
+      <div class="filter-chips">
+        <button
+          type="button"
+          class="chip-btn"
+          [class.active]="showHospitals"
+          (click)="toggleLayer('hospitals')"
+          title="Toggle Hospital Markers"
+        >
+          <span>🏥 Hospitals ({{ hospitals.length }})</span>
+        </button>
+
+        <button
+          type="button"
+          class="chip-btn"
+          [class.active]="showAmbulances"
+          (click)="toggleLayer('ambulances')"
+          title="Toggle Fleet Markers"
+        >
+          <span>🚑 Fleet ({{ ambulances.length }})</span>
+        </button>
+
+        <button
+          type="button"
+          class="chip-btn"
+          [class.active]="showIncidents"
+          (click)="toggleLayer('incidents')"
+          title="Toggle Incident Markers"
+          *ngIf="activeIncidents.length"
+        >
+          <span>🚨 Missions ({{ activeIncidents.length }})</span>
+        </button>
+      </div>
+
+      <!-- Quick Sub-City Navigation -->
+      <div class="jump-select-wrap">
+        <label for="subcitySelect">Navigate:</label>
+        <select
+          id="subcitySelect"
+          [(ngModel)]="selectedSubCity"
+          (ngModelChange)="onSubCityChange($event)"
+        >
+          <option *ngFor="let s of subCities" [value]="s.name">{{ s.name }}</option>
+        </select>
+      </div>
+
+      <!-- Reset View Button -->
+      <button type="button" class="btn-reset-map" (click)="resetView()" title="Center map on Addis Ababa">
+        🎯 Reset View
+      </button>
+    </div>
+  </div>
+
+  <!-- Leaflet Map Container -->
+  <div class="map-canvas-container" [style.height]="height">
+    <div #mapContainer class="leaflet-map-element"></div>
+  </div>
+
+  <!-- Map Footer Legend -->
+  <div class="map-footer-legend">
+    <div class="legend-items">
+      <span class="legend-badge leg-hospital">
+        <span class="leg-icon">🏥</span> Partner Hospital
+      </span>
+      <span class="legend-badge leg-amb-avail">
+        <span class="leg-icon">🟢</span> Ambulance Available
+      </span>
+      <span class="legend-badge leg-amb-busy">
+        <span class="leg-icon">🔴</span> Ambulance on Mission
+      </span>
+      <span class="legend-badge leg-incident" *ngIf="activeIncidents.length">
+        <span class="leg-icon">🚨</span> Emergency Incident
+      </span>
+    </div>
+    <div class="osm-attribution">
+      🗺️ 100% Free OpenStreetMap &amp; Leaflet Engine · No API Key Required
+    </div>
+  </div>
+</div>

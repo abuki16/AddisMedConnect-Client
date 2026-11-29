@@ -17,7 +17,7 @@
         &larr; Back to {{ auth.dashboardTitle() }}
       </a>
       <button type="button" class="btn-refresh" (click)="loadDriverData()">Refresh Data</button>
-      <button type="button" class="btn-signout" (click)="signOut()">Sign out</button>
+      <app-profile-menu></app-profile-menu>
     </div>
   </header>
 
@@ -38,6 +38,12 @@
     <div class="section-top">
       <h2>All Registered Ambulances ({{ ambulances.length }})</h2>
       <button type="button" class="btn-refresh" (click)="loadFleet()">Refresh Fleet</button>
+    </div>
+    <div class="fleet-map-container" style="margin-bottom: 1.5rem;">
+      <app-emergency-map
+        [ambulances]="ambulances"
+        height="420px"
+      ></app-emergency-map>
     </div>
     <div class="fleet-grid">
       <article *ngFor="let ambulance of ambulances" class="fleet-card">
@@ -266,12 +272,16 @@
             🕒 Last telemetry beacon: <strong>{{ locationUpdatedAt | date:'mediumTime' }}</strong>
           </div>
 
-          <!-- INTERACTIVE MAP -->
+          <!-- INTERACTIVE MAP (LEAFLET OSM) -->
           <div class="map-wrapper">
-            <iframe *ngIf="mapUrl" [src]="mapUrl" title="Live Ambulance Position Map"></iframe>
-            <div class="map-placeholder" *ngIf="!mapUrl">
-              <p>Locating ambulance on Addis Ababa street map…</p>
-            </div>
+            <app-emergency-map
+              [ambulances]="driverAmbulanceList"
+              [hospitals]="driverHospitalList"
+              [activeIncidents]="driverIncidentList"
+              [focusCoords]="driverFocusCoords"
+              [showFilterBar]="false"
+              height="340px"
+            ></app-emergency-map>
           </div>
 
           <!-- GPS ACTION BUTTONS -->

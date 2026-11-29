@@ -39,6 +39,8 @@ export interface RecommendedAmbulance {
   priorityRank: number;
 }
 
+import { ProfileMenuComponent } from '../../components/profile-menu/profile-menu.component';
+
 @Component({
   selector: 'app-assignment-dashboard',
   standalone: true,
@@ -46,6 +48,7 @@ export interface RecommendedAmbulance {
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
+    ProfileMenuComponent,
   ],
   templateUrl: './assignment-dashboard.html',
   styleUrls: ['./assignment-dashboard.scss'],

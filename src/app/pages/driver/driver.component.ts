@@ -30,9 +30,22 @@ export interface Coordinates {
   isEstimatedAltitude?: boolean;
 }
 
+import { ProfileMenuComponent } from '../../components/profile-menu/profile-menu.component';
+import {
+  EmergencyMapComponent,
+  MapAmbulance,
+  MapHospital,
+  MapIncident,
+} from '../../components/emergency-map/emergency-map.component';
+
 @Component({
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [
+    CommonModule,
+    RouterLink,
+    ProfileMenuComponent,
+    EmergencyMapComponent,
+  ],
   templateUrl: './driver.component.html',
   styleUrl: './driver.component.scss',
 })
@@ -48,6 +61,71 @@ export class DriverComponent implements OnInit, OnDestroy {
   newMissionAlert = false;
   isUpdatingStatus = false;
   stationedHospitalName = '';
+
+  get driverAmbulanceList(): MapAmbulance[] {
+    const lat = this.location?.latitude ?? this.data?.ambulance?.currentLatitude ?? 9.0182;
+    const lng = this.location?.longitude ?? this.data?.ambulance?.currentLongitude ?? 38.7495;
+    return [
+      {
+        id: this.data?.ambulance?.id || 'current-unit',
+        plateNumber: this.data?.ambulance?.plateNumber || 'Unit 907',
+        driverName: this.auth.user()?.fullName || 'Assigned Driver',
+        isAvailable: this.data?.ambulance?.isAvailable ?? true,
+        currentLatitude: lat,
+        currentLongitude: lng,
+        stationedHospitalName: this.stationedHospitalName || this.data?.ambulance?.stationedHospitalName,
+      },
+    ];
+  }
+
+  get driverHospitalList(): MapHospital[] {
+    if (this.data?.assignment?.targetHospital) {
+      const th = this.data.assignment.targetHospital;
+      return [
+        {
+          id: th.id || 'target-hosp',
+          name: th.name,
+          address: th.address,
+          latitude: th.latitude,
+          longitude: th.longitude,
+          availableBeds: th.availableBeds,
+          totalBeds: th.totalBeds,
+        },
+      ];
+    }
+    return [];
+  }
+
+  get driverIncidentList(): MapIncident[] {
+    if (this.data?.assignment) {
+      const a = this.data.assignment;
+      return [
+        {
+          incidentNumber: a.incidentNumber,
+          patientName: a.patientName,
+          incidentReason: a.incidentReason,
+          priority: a.priority,
+          pickupAddress: a.pickupAddress,
+          pickupLatitude: a.pickupLatitude,
+          pickupLongitude: a.pickupLongitude,
+          targetHospitalName: a.targetHospital?.name,
+          targetHospitalLat: a.targetHospital?.latitude,
+          targetHospitalLng: a.targetHospital?.longitude,
+        },
+      ];
+    }
+    return [];
+  }
+
+  get driverFocusCoords(): { lat: number; lng: number; zoom?: number } | null {
+    if (this.location?.latitude && this.location?.longitude) {
+      return { lat: this.location.latitude, lng: this.location.longitude, zoom: 15 };
+    }
+    if (this.data?.assignment?.pickupLatitude && this.data?.assignment?.pickupLongitude) {
+      return { lat: this.data.assignment.pickupLatitude, lng: this.data.assignment.pickupLongitude, zoom: 14 };
+    }
+    return null;
+  }
 
   private watchId: number | null = null;
   private lastSentAt = 0;

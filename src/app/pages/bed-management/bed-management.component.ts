@@ -20,6 +20,8 @@ export interface HospitalBed {
   currentCaseId?: string | null;
 }
 
+import { ProfileMenuComponent } from '../../components/profile-menu/profile-menu.component';
+
 @Component({
   selector: 'app-bed-management',
   standalone: true,
@@ -28,6 +30,7 @@ export interface HospitalBed {
     ReactiveFormsModule,
     FormsModule,
     RouterLink,
+    ProfileMenuComponent,
   ],
   templateUrl: './bed-management.component.html',
   styleUrl: './bed-management.component.scss',

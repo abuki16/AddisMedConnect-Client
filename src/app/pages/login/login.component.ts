@@ -2,15 +2,19 @@ import {
   Component,
   ChangeDetectorRef,
   inject,
+  OnInit,
   OnDestroy,
+  HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ReactiveFormsModule,
+  FormsModule,
   FormBuilder,
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -20,12 +24,25 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
+import { apiUrl } from '../../core/api.config';
+
+export interface SystemServiceItem {
+  badge: string;
+  icon: string;
+  title: string;
+  tagline: string;
+  description: string;
+  metrics: { label: string; value: string }[];
+  capabilities: string[];
+}
 
 @Component({
+  selector: 'app-login',
   standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -33,421 +50,111 @@ import { ToastService } from '../../core/toast.service';
     MatIconModule,
     MatProgressSpinnerModule,
   ],
-  template: `
-    <main class="login-shell">
-      <section class="brand-panel">
-        <p class="eyebrow">MINISTRY OF HEALTH · ADDIS ABABA</p>
-        <h1 class="brand-title">Emergency Care, Connected.</h1>
-        <p class="lead-text">
-          Unified Emergency Referral, Real-Time Bed Coordination &amp; Ambulance
-          Telemetry Network for Addis Ababa Healthcare Facilities.
-        </p>
-
-        <div class="system-highlights">
-          <div class="highlight-item">
-            <span class="highlight-icon">🚨</span>
-            <div>
-              <strong>24/7 Central Dispatch</strong>
-              <small>
-                Rapid caller intake, nearest facility ranking &amp; mission coordination
-              </small>
-            </div>
-          </div>
-          <div class="highlight-item">
-            <span class="highlight-icon">🛏️</span>
-            <div>
-              <strong>Real-Time Bed Registry</strong>
-              <small>
-                Live tracking of available, reserved, and occupied beds across hospitals
-              </small>
-            </div>
-          </div>
-          <div class="highlight-item">
-            <span class="highlight-icon">🚑</span>
-            <div>
-              <strong>Ambulance Telemetry</strong>
-              <small>
-                High-accuracy GPS location, elevation ASL &amp; mission dispatch
-              </small>
-            </div>
-          </div>
-          <div class="highlight-item">
-            <span class="highlight-icon">🏥</span>
-            <div>
-              <strong>Clinical Triage &amp; Intake</strong>
-              <small>
-                ETAT assessment, immediate admissions &amp; structured discharge
-              </small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="form-panel">
-        <mat-card class="login-card" appearance="raised">
-          <mat-card-header>
-            <mat-card-title class="card-heading">
-              {{
-                auth.isLoggedIn()
-                  ? 'Active Session Detected'
-                  : 'Sign in to AddisMedConnect'
-              }}
-            </mat-card-title>
-            <mat-card-subtitle class="card-subheading">
-              {{
-                auth.isLoggedIn()
-                  ? 'Continue with your active credentials or switch accounts'
-                  : 'Enter your emergency network credentials to access clinical dispatch'
-              }}
-            </mat-card-subtitle>
-          </mat-card-header>
-
-          <mat-card-content class="card-body-content">
-            <div
-              class="active-session-banner"
-              *ngIf="auth.isLoggedIn() && auth.user() as u"
-            >
-              <div class="session-info">
-                <mat-icon class="session-icon">account_circle</mat-icon>
-                <div>
-                  <p class="session-name">
-                    Signed in as <strong>{{ u.fullName }}</strong>
-                  </p>
-                  <span class="session-role">{{ u.role }}</span>
-                </div>
-              </div>
-              <div class="session-actions">
-                <button
-                  mat-flat-button
-                  color="primary"
-                  type="button"
-                  (click)="continueToDashboard()"
-                >
-                  <mat-icon>dashboard</mat-icon>
-                  Go to {{ u.role }} Dashboard
-                </button>
-                <button
-                  mat-stroked-button
-                  color="warn"
-                  type="button"
-                  (click)="signOut()"
-                >
-                  <mat-icon>logout</mat-icon>
-                  Sign out
-                </button>
-              </div>
-            </div>
-
-            <div class="lockout-alert-banner" *ngIf="lockoutMessage">
-              <mat-icon class="lockout-banner-icon">lock_clock</mat-icon>
-              <div class="lockout-banner-content">
-                <strong>Access Temporarily Restricted</strong>
-                <p>{{ lockoutMessage }}</p>
-                <div *ngIf="lockoutSeconds > 0" class="lockout-timer-pill">
-                  ⏱️ Try again in: <strong>{{ formatRemainingTime(lockoutSeconds) }}</strong>
-                </div>
-              </div>
-            </div>
-
-            <form
-              [formGroup]="form"
-              (ngSubmit)="submit()"
-              novalidate
-              class="credentials-form"
-            >
-              <mat-form-field
-                appearance="outline"
-                class="full-width"
-              >
-                <mat-label>Email address or Username</mat-label>
-                <input
-                  matInput
-                  type="text"
-                  formControlName="email"
-                  placeholder="e.g. nurse.abebe or staff@moh.gov.et"
-                  autocomplete="username"
-                />
-                <mat-icon matPrefix>person</mat-icon>
-                <mat-error *ngIf="form.get('email')?.hasError('required')">
-                  Email or username is required.
-                </mat-error>
-              </mat-form-field>
-
-              <mat-form-field
-                appearance="outline"
-                class="full-width"
-              >
-                <mat-label>Password</mat-label>
-                <input
-                  matInput
-                  [type]="showPassword ? 'text' : 'password'"
-                  formControlName="password"
-                  placeholder="••••••••••••"
-                  autocomplete="current-password"
-                />
-                <mat-icon matPrefix>lock</mat-icon>
-                <button
-                  mat-icon-button
-                  matSuffix
-                  type="button"
-                  (click)="showPassword = !showPassword"
-                  [attr.aria-label]="'Toggle password visibility'"
-                  tabindex="-1"
-                >
-                  <mat-icon>
-                    {{ showPassword ? 'visibility_off' : 'visibility' }}
-                  </mat-icon>
-                </button>
-                <mat-error *ngIf="form.get('password')?.hasError('required')">
-                  Password is required.
-                </mat-error>
-              </mat-form-field>
-
-              <button
-                mat-flat-button
-                color="primary"
-                type="submit"
-                class="submit-button"
-                [disabled]="form.invalid || loading"
-              >
-                <mat-spinner
-                  diameter="20"
-                  *ngIf="loading"
-                  class="button-spinner"
-                ></mat-spinner>
-                <mat-icon *ngIf="!loading">login</mat-icon>
-                <span>{{ loading ? 'Authenticating…' : 'Sign in to AddisMedConnect' }}</span>
-              </button>
-            </form>
-          </mat-card-content>
-        </mat-card>
-      </section>
-    </main>
-  `,
-  styles: [
-    `
-      .login-shell {
-        min-height: 100vh;
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        gap: 3.5rem;
-        align-items: center;
-        padding: 4vw 7vw;
-        background: linear-gradient(135deg, #071d2b 0%, #0c2d42 100%);
-        color: #eef7f8;
-      }
-      .brand-panel {
-        max-width: 580px;
-      }
-      .eyebrow {
-        letter-spacing: 0.18em;
-        color: #61d5bc;
-        font-weight: 800;
-        font-size: 0.85rem;
-        margin-bottom: 0.5rem;
-      }
-      .brand-title {
-        font-size: clamp(2.2rem, 4.2vw, 3.8rem);
-        line-height: 1.1;
-        margin: 0.5rem 0 1rem;
-        font-weight: 800;
-      }
-      .lead-text {
-        font-size: 1.05rem;
-        line-height: 1.6;
-        color: #b0c9d7;
-        margin-bottom: 2rem;
-      }
-      .system-highlights {
-        display: flex;
-        flex-direction: column;
-        gap: 0.9rem;
-      }
-      .highlight-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 1rem;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 12px;
-        padding: 0.85rem 1.1rem;
-        transition: background 0.2s ease;
-      }
-      .highlight-item:hover {
-        background: rgba(255, 255, 255, 0.08);
-      }
-      .highlight-icon {
-        font-size: 1.4rem;
-        line-height: 1;
-        padding-top: 2px;
-      }
-      .highlight-item div {
-        display: flex;
-        flex-direction: column;
-        gap: 0.2rem;
-      }
-      .highlight-item strong {
-        font-size: 0.95rem;
-        color: #ffffff;
-      }
-      .highlight-item small {
-        font-size: 0.82rem;
-        color: #92b1c4;
-        line-height: 1.35;
-      }
-      .form-panel {
-        width: 100%;
-        max-width: 480px;
-        margin: 0 auto;
-      }
-      .login-card {
-        border-radius: 20px !important;
-        padding: 1.5rem !important;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35) !important;
-        background: #ffffff !important;
-        color: #102a38;
-      }
-      .card-heading {
-        font-size: 1.5rem !important;
-        font-weight: 700 !important;
-        color: #0c2d42 !important;
-        margin-bottom: 0.35rem;
-      }
-      .card-subheading {
-        font-size: 0.9rem !important;
-        color: #627b87 !important;
-        line-height: 1.4;
-      }
-      .card-body-content {
-        padding-top: 1.5rem !important;
-      }
-      .active-session-banner {
-        background: #e8f5f4;
-        border: 1px solid #61d5bc;
-        padding: 1rem;
-        border-radius: 12px;
-        margin-bottom: 1.5rem;
-      }
-      .lockout-alert-banner {
-        background: #fef3f2;
-        border: 1px solid #fecdca;
-        padding: 1rem;
-        border-radius: 12px;
-        margin-bottom: 1.5rem;
-        display: flex;
-        gap: 0.85rem;
-        align-items: flex-start;
-        color: #b42318;
-      }
-      .lockout-banner-icon {
-        font-size: 2rem;
-        width: 2rem;
-        height: 2rem;
-        color: #d92d20;
-        flex-shrink: 0;
-      }
-      .lockout-banner-content {
-        display: flex;
-        flex-direction: column;
-        gap: 0.3rem;
-      }
-      .lockout-banner-content strong {
-        font-size: 0.95rem;
-        color: #912018;
-      }
-      .lockout-banner-content p {
-        margin: 0;
-        font-size: 0.85rem;
-        line-height: 1.4;
-        color: #b42318;
-      }
-      .lockout-timer-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        background: #fee4e2;
-        border: 1px solid #fecdca;
-        padding: 0.25rem 0.6rem;
-        border-radius: 6px;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #b42318;
-        margin-top: 0.25rem;
-        width: fit-content;
-      }
-      .session-info {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 0.85rem;
-      }
-      .session-icon {
-        font-size: 2rem;
-        width: 2rem;
-        height: 2rem;
-        color: #007c75;
-      }
-      .session-name {
-        margin: 0;
-        font-size: 0.95rem;
-      }
-      .session-role {
-        display: inline-block;
-        font-size: 0.75rem;
-        background: #007c75;
-        color: #fff;
-        padding: 0.15rem 0.5rem;
-        border-radius: 999px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-      }
-      .session-actions {
-        display: flex;
-        gap: 0.6rem;
-      }
-      .credentials-form {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-      }
-      .full-width {
-        width: 100%;
-      }
-      .submit-button {
-        width: 100%;
-        padding: 0.85rem !important;
-        font-size: 1.05rem !important;
-        font-weight: 600 !important;
-        border-radius: 10px !important;
-        display: flex !important;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        margin-top: 0.5rem;
-      }
-      .button-spinner {
-        display: inline-block;
-      }
-      @media (max-width: 900px) {
-        .login-shell {
-          grid-template-columns: 1fr;
-          padding: 2.5rem 1.5rem;
-          gap: 2.5rem;
-        }
-        .brand-panel {
-          max-width: 100%;
-        }
-      }
-    `,
-  ],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss',
 })
-export class LoginComponent implements OnDestroy {
+export class LoginComponent implements OnInit, OnDestroy {
   showPassword = false;
   loading = false;
   lockoutMessage: string | null = null;
   lockoutSeconds = 0;
   private lockoutTimer: any = null;
+
+  isAuthModalOpen = false;
+
+  readonly services: SystemServiceItem[] = [
+    {
+      badge: 'CENTRAL 907 DISPATCH',
+      icon: 'emergency',
+      title: 'Metropolitan Emergency Dispatch (907)',
+      tagline: 'Intelligent Call Intake & Immediate Hospital Bed Reservation',
+      description:
+        'Centralized emergency operations connecting reporting parties to the closest equipped medical center with guaranteed bed availability and rapid vehicle dispatch.',
+      metrics: [
+        { label: 'Dispatch Target', value: '< 3 mins' },
+        { label: 'Facility Match', value: 'Automated' },
+        { label: 'Priority Levels', value: 'Red / Yellow / Green' },
+      ],
+      capabilities: [
+        'Caller GPS geocoding & sub-city routing across Addis Ababa',
+        'Automated nearest hospital bed reservation upon incident creation',
+        'Real-time ambulance dispatch telemetry synchronization',
+      ],
+    },
+    {
+      badge: 'BED NETWORK REGISTRY',
+      icon: 'hotel',
+      title: 'Addis Bed Coordination Network',
+      tagline: 'Metropolitan Real-Time Bed Capacity & ICU Registry',
+      description:
+        'Live citywide visibility into emergency, intensive care, and surgical bed capacity across partner hospitals to eliminate patient diversion and delay in treatment.',
+      metrics: [
+        { label: 'Hospital Network', value: 'Referral Hospital Network' },
+        { label: 'Bed Telemetry', value: 'Real-Time Sync' },
+        { label: 'Status Tracking', value: 'Free / Held / Occupied' },
+      ],
+      capabilities: [
+        'Multi-hospital emergency bed availability registry',
+        'Pre-arrival bed holding by central dispatch to protect critical slots',
+        'Immediate capacity updates across healthcare centers',
+      ],
+    },
+    {
+      badge: 'FLEET TELEMETRY & GIS',
+      icon: 'near_me',
+      title: 'Citywide Ambulance Fleet Telemetry',
+      tagline: 'Satellite GPS Navigation & Addis Plateau Elevation Tracking',
+      description:
+        'High-precision telemetry suite monitoring emergency vehicles across Addis Ababa with live speedometer, elevation (2,355m ASL), and transit path routing.',
+      metrics: [
+        { label: 'Navigation', value: 'Satellite GPS & GIS' },
+        { label: 'Telemetry Ping', value: 'Real-Time Broadcast' },
+        { label: 'Elevation Tracking', value: 'Addis Plateau ASL' },
+      ],
+      capabilities: [
+        'Live vehicle positioning with siren beacon pulse effect',
+        'Turn-by-turn routing between patient pickup and receiving facility',
+        'Direct caller communication and gate access coordination',
+      ],
+    },
+    {
+      badge: 'CLINICAL TRIAGE',
+      icon: 'medical_services',
+      title: 'ETAT Emergency Clinical Intake',
+      tagline: 'Standardized Triage Assessment & Immediate Care Intake',
+      description:
+        'Clinical intake portal utilizing Emergency Triage Assessment and Treatment protocols to prioritize acute medical and trauma cases with structured vital signs.',
+      metrics: [
+        { label: 'Protocol', value: 'WHO / ETAT Standard' },
+        { label: 'Vitals Monitored', value: 'BP, HR, SpO2, RR, AVPU' },
+        { label: 'Admission Delay', value: 'Zero Wait Policy' },
+      ],
+      capabilities: [
+        'Dynamic vital signs charting with color-coded alerts',
+        'Direct nurse handover from incoming ambulance crew',
+        'Immediate hospital bed occupancy and triage admission',
+      ],
+    },
+    {
+      badge: 'DISCHARGE & BED CLEARING',
+      icon: 'clean_hands',
+      title: 'Patient Discharge & Bed Optimization',
+      tagline: 'Rapid Bed Sanitation Handoff & Patient Flow Coordination',
+      description:
+        'Streamlined discharge workflows facilitating patient departure, clinical case summaries, and immediate turnover to environmental services for bed sanitization.',
+      metrics: [
+        { label: 'Bed Turnover', value: 'Accelerated' },
+        { label: 'Clinical Summary', value: 'Structured Audit' },
+        { label: 'Capacity Recovery', value: 'Immediate' },
+      ],
+      capabilities: [
+        'Structured discharge summary and vitals history review',
+        'Sanitization status transition (Occupied -> Cleaning -> Free)',
+        'Permanent audit log for healthcare quality assurance',
+      ],
+    },
+  ];
+
   form;
 
   constructor(
@@ -456,17 +163,35 @@ export class LoginComponent implements OnDestroy {
     private toast: ToastService,
     private router: Router,
     private cdr: ChangeDetectorRef,
+    private http: HttpClient,
   ) {
     this.form = this.fb.group({
-      email: [
-        '',
-        [Validators.required],
-      ],
-      password: [
-        '',
-        Validators.required,
-      ],
+      email: ['', [Validators.required]],
+      password: ['', Validators.required],
     });
+  }
+
+  ngOnInit(): void {}
+
+  @HostListener('document:keydown.escape')
+  onEscapePressed(): void {
+    if (this.isAuthModalOpen) {
+      this.closeAuthModal();
+    }
+  }
+
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  openAuthModal(): void {
+    this.isAuthModalOpen = true;
+    this.cdr.markForCheck();
+  }
+
+  closeAuthModal(): void {
+    this.isAuthModalOpen = false;
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {
@@ -541,6 +266,7 @@ export class LoginComponent implements OnDestroy {
       )
       .subscribe({
         next: (r) => {
+          this.closeAuthModal();
           this.toast.success(
             `Welcome back, ${r.user.fullName || r.user.email}!`,
           );

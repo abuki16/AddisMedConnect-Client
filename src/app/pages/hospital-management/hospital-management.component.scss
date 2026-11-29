@@ -65,9 +65,11 @@
       display: flex;
       gap: 0.75rem;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
   }
+
 
   .btn-primary {
     background: #0b7285;

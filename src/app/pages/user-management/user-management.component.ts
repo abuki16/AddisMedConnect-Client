@@ -31,12 +31,15 @@ function passwordMatchValidator(
     : { passwordMismatch: true };
 }
 
+import { ProfileMenuComponent } from '../../components/profile-menu/profile-menu.component';
+
 @Component({
   standalone: true,
   imports: [
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
+    ProfileMenuComponent,
   ],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.scss',

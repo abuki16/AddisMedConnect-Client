@@ -5,6 +5,7 @@ import {
   ChangeDetectorRef,
   NgZone,
   inject,
+  CUSTOM_ELEMENTS_SCHEMA,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -15,7 +16,6 @@ import * as signalR from '@microsoft/signalr';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
 import { apiUrl, hubUrl } from '../../core/api.config';
-
 export interface AdminMetrics {
   totalIncidents: number;
   activeIncidents: number;
@@ -34,14 +34,27 @@ export interface AdminMetrics {
   recentCases: any[];
 }
 
+import { ProfileMenuComponent } from '../../components/profile-menu/profile-menu.component';
+import { NotificationBellComponent } from '../../components/notification-bell/notification-bell.component';
+import {
+  EmergencyMapComponent,
+  MapHospital,
+  MapAmbulance,
+} from '../../components/emergency-map/emergency-map.component';
+
 @Component({
+  selector: 'app-admin',
   standalone: true,
   imports: [
     CommonModule,
     RouterLink,
     MatButtonModule,
     MatIconModule,
+    NotificationBellComponent,
+    ProfileMenuComponent,
+    EmergencyMapComponent,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.scss',
 })
@@ -51,6 +64,9 @@ export class AdminComponent implements OnInit, OnDestroy {
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
   private zone = inject(NgZone);
+
+  hospitals: MapHospital[] = [];
+  ambulances: MapAmbulance[] = [];
 
   metrics: AdminMetrics = {
     totalIncidents: 0,
@@ -79,6 +95,7 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadMetrics(false);
+    this.loadMapData();
     this.initSignalRConnections();
   }
 
@@ -86,7 +103,30 @@ export class AdminComponent implements OnInit, OnDestroy {
     this.stopSignalRConnections();
   }
 
+  loadMapData(): void {
+    this.http.get<MapHospital[]>(`${apiUrl}/hospitals`).subscribe({
+      next: (data) => {
+        this.zone.run(() => {
+          this.hospitals = data || [];
+          this.cdr.detectChanges();
+        });
+      },
+      error: (err) => console.warn('Could not fetch hospitals for emergency map:', err),
+    });
+
+    this.http.get<MapAmbulance[]>(`${apiUrl}/ambulances`).subscribe({
+      next: (data) => {
+        this.zone.run(() => {
+          this.ambulances = data || [];
+          this.cdr.detectChanges();
+        });
+      },
+      error: (err) => console.warn('Could not fetch ambulances for emergency map:', err),
+    });
+  }
+
   loadMetrics(interactive = false): void {
+    this.loadMapData();
     this.isLoading = true;
     this.cdr.markForCheck();
 

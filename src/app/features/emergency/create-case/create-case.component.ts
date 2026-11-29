@@ -43,10 +43,12 @@ interface HospitalRecommendation {
   recommendation: string;
 }
 
+import { ProfileMenuComponent } from '../../../components/profile-menu/profile-menu.component';
+
 @Component({
   selector: 'app-create-case',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, ProfileMenuComponent],
   templateUrl: './create-case.component.html',
   styleUrls: ['./create-case.component.scss'],
 })

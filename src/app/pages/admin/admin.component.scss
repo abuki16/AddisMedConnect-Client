@@ -93,10 +93,16 @@
 header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid #d3e0e6;
+  gap: 1.5rem;
+
+  > div:first-child {
+    flex: 1;
+    min-width: 0;
+  }
 
   .eyebrow {
     font-size: 0.72rem;
@@ -122,9 +128,12 @@ header {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  flex-wrap: wrap;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
+
 
 .live-status-pill {
   display: inline-flex;
@@ -383,6 +392,42 @@ header {
 
   &.metric-beds strong {
     color: #007c75;
+  }
+}
+
+/* INTERACTIVE MAP SECTION */
+.map-section {
+  margin-bottom: 2rem;
+
+  .section-title-row {
+    margin-bottom: 1rem;
+
+    .section-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #007c75;
+      background: #e6f6f5;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.4rem;
+      border: 1px solid #b2e6e1;
+    }
+
+    h2 {
+      margin: 0.1rem 0 0.3rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0c2d42;
+    }
+
+    .section-sub {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #627b87;
+    }
   }
 }
 

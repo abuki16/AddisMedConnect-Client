@@ -44,23 +44,8 @@
           {{ isLoading ? '⏳ Refreshing...' : '🔄 Refresh Data' }}
         </button>
 
-        <div class="user-profile-card">
-          <div class="user-avatar" title="{{ auth.user()?.fullName }}">
-            {{ (auth.user()?.fullName?.[0] || 'A') | uppercase }}
-          </div>
-          <div class="user-details">
-            <span class="user-name">{{ auth.user()?.fullName || 'Administrator' }}</span>
-            <span class="user-role-tag">{{ auth.user()?.role || 'SystemAdmin' }}</span>
-          </div>
-          <button
-            type="button"
-            class="btn-signout-top"
-            (click)="signOut()"
-            title="Sign out of system"
-          >
-            <span>🚪 Sign out</span>
-          </button>
-        </div>
+        <app-notification-bell></app-notification-bell>
+        <app-profile-menu></app-profile-menu>
       </div>
     </header>
 
@@ -108,6 +93,25 @@
         </div>
       </article>
     </div>
+
+    <!-- INTERACTIVE ADDIS ABABA EMERGENCY GIS MAP -->
+    <section class="map-section">
+      <div class="section-title-row">
+        <div>
+          <span class="section-badge">🗺️ Live GIS Telemetry</span>
+          <h2>Addis Ababa Emergency Grid &amp; Fleet Telemetry Map</h2>
+          <p class="section-sub">
+            Real-time Leaflet &amp; OpenStreetMap telemetry showcasing partner hospitals, live ambulance coordinates, and active emergency missions across Addis Ababa.
+          </p>
+        </div>
+      </div>
+      <app-emergency-map
+        [hospitals]="hospitals"
+        [ambulances]="ambulances"
+        [activeIncidents]="metrics.recentCases"
+        height="500px"
+      ></app-emergency-map>
+    </section>
 
     <!-- ALL INCIDENTS OVERVIEW -->
     <div class="panel">

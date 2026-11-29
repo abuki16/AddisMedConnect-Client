@@ -1,13 +1,21 @@
 <main class="workspace">
+  <!-- Top Navigation Header -->
   <header>
-    <div>
+    <div class="header-titles">
       <p class="eyebrow">PATIENT EXIT &amp; BED CLEARANCE</p>
       <h1>Hospital Discharge &amp; Bed Release Console</h1>
       <p class="header-sub">
-        Facility: <strong>{{ auth.user()?.hospitalName || 'Central Network' }}</strong> · Active Patient Admissions Occupying Beds
+        Facility: <strong>{{ auth.user()?.hospitalName || 'Central Network' }}</strong> · Active Clinical Admissions Occupying Beds
       </p>
     </div>
+
     <div class="header-actions">
+      <!-- Live Sync Indicator -->
+      <span class="live-sync-indicator" [class.connected]="isRealtimeConnected">
+        <span class="pulse-dot"></span>
+        {{ isRealtimeConnected ? 'Live Hospital Feed' : 'Connecting...' }}
+      </span>
+
       <!-- Admin Hospital Switcher -->
       <div class="hospital-switcher" *ngIf="auth.user()?.role === 'SystemAdmin' && hospitals.length">
         <label>Hospital: </label>
@@ -19,8 +27,18 @@
       <a *ngIf="auth.user()?.role === 'SystemAdmin'" [routerLink]="auth.landingPath()" class="btn-back-dashboard">
         &larr; Back to {{ auth.dashboardTitle() }}
       </a>
-      <button type="button" class="btn-refresh" (click)="load()" [disabled]="loading">Refresh List</button>
-      <button type="button" class="btn-signout" (click)="auth.logout()">Sign out</button>
+
+      <button type="button" class="btn-refresh" (click)="load()" [disabled]="loading" title="Refresh List">
+        <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        <span>Refresh</span>
+      </button>
+
+      <!-- Account Profile Dropdown Menu in Top Right -->
+      <app-profile-menu></app-profile-menu>
     </div>
   </header>
 
@@ -28,36 +46,114 @@
     <div class="toolbar">
       <div>
         <h2>Occupied Beds Awaiting Patient Discharge ({{ cases.length }})</h2>
-        <p>When a patient finishes treatment or is referred, complete the discharge form below to return the bed to FREE status for dispatchers.</p>
+        <p>Review structured triage admission vitals and clinical assessments before processing discharge to return beds to FREE status.</p>
       </div>
       <div class="badge-active">{{ cases.length }} Occupied Beds</div>
     </div>
 
     <div class="empty" *ngIf="loading">
-      <p>Loading admitted hospital admissions…</p>
+      <div class="spinner"></div>
+      <p>Loading admitted hospital admissions &amp; clinical vitals…</p>
     </div>
 
-    <!-- ADMITTED CASES GRID -->
+    <!-- ADMITTED CASES GRID (BEAUTIFULLY STRUCTURED PATIENT CARDS) -->
     <div class="case-list" *ngIf="!loading && cases.length">
-      <article class="case-card" *ngFor="let caseItem of cases">
-        <div class="case-main">
-          <div class="badge-row">
+      <article class="case-card" *ngFor="let caseItem of cases" [ngClass]="getPriorityClass(caseItem.priority)">
+        <!-- Card Header: Badges & Patient Identity -->
+        <div class="card-header-row">
+          <div class="badge-group">
             <span class="incident-badge">{{ caseItem.incidentNumber }}</span>
-            <span class="status-occupied">🛏️ Bed Currently Occupied</span>
+            <span class="priority-pill" [ngClass]="getPriorityClass(caseItem.priority)">
+              {{ getPriorityLabel(caseItem.priority) }}
+            </span>
           </div>
-
-          <h3>{{ caseItem.patientName }}</h3>
-          <p class="reason">{{ caseItem.incidentReason }}</p>
-
-          <dl class="specs">
-            <dt>Assigned Bed:</dt>
-            <dd><strong>{{ caseItem.bedNumber ? ('Bed ' + caseItem.bedNumber) : 'Assigned Ward Bed' }}</strong></dd>
-
-            <dt>Admitted At:</dt>
-            <dd>{{ caseItem.createdAt | date:'medium' }}</dd>
-          </dl>
+          <div class="bed-pill">
+            🛏️ {{ caseItem.bedNumber ? ('Bed #' + caseItem.bedNumber) : 'Assigned Ward Bed' }}
+          </div>
         </div>
 
+        <div class="patient-title-row">
+          <h3 class="patient-name">{{ caseItem.patientName }}</h3>
+          <span class="admit-time">Admitted: {{ caseItem.createdAt | date:'shortTime' }} ({{ caseItem.createdAt | date:'mediumDate' }})</span>
+        </div>
+
+        <!-- Section 1: Chief Complaint -->
+        <div class="clinical-section chief-complaint-box">
+          <div class="section-label">
+            <span class="label-icon">🩺</span> Chief Complaint &amp; Intake Reason
+          </div>
+          <p class="complaint-text">
+            {{ caseItem.parsedClinical?.chiefComplaint || caseItem.incidentReason }}
+          </p>
+        </div>
+
+        <!-- Section 2: Vitals Telemetry Grid -->
+        <div class="clinical-section vitals-section" *ngIf="caseItem.parsedClinical?.hasVitals">
+          <div class="section-label">
+            <span class="label-icon">📊</span> Triage Intake Vital Signs
+          </div>
+          <div class="vitals-grid">
+            <!-- Blood Pressure -->
+            <div class="vital-tile" *ngIf="caseItem.parsedClinical?.vitals?.bp">
+              <span class="vital-name">Blood Pressure</span>
+              <strong class="vital-value">{{ caseItem.parsedClinical?.vitals?.bp }}</strong>
+            </div>
+
+            <!-- Heart Rate -->
+            <div class="vital-tile" *ngIf="caseItem.parsedClinical?.vitals?.hr">
+              <span class="vital-name">Heart Rate</span>
+              <strong class="vital-value">{{ caseItem.parsedClinical?.vitals?.hr }}</strong>
+            </div>
+
+            <!-- SpO2 Oxygen Saturation -->
+            <div class="vital-tile" *ngIf="caseItem.parsedClinical?.vitals?.spo2">
+              <span class="vital-name">SpO2 Oxygen</span>
+              <strong class="vital-value">{{ caseItem.parsedClinical?.vitals?.spo2 }}</strong>
+            </div>
+
+            <!-- Respiratory Rate -->
+            <div class="vital-tile" *ngIf="caseItem.parsedClinical?.vitals?.rr">
+              <span class="vital-name">Resp. Rate</span>
+              <strong class="vital-value">{{ caseItem.parsedClinical?.vitals?.rr }}</strong>
+            </div>
+
+            <!-- Temperature -->
+            <div class="vital-tile" *ngIf="caseItem.parsedClinical?.vitals?.temp">
+              <span class="vital-name">Temperature</span>
+              <strong class="vital-value">{{ caseItem.parsedClinical?.vitals?.temp }}</strong>
+            </div>
+
+            <!-- Consciousness (AVPU) -->
+            <div class="vital-tile" *ngIf="caseItem.parsedClinical?.vitals?.avpu">
+              <span class="vital-name">Consciousness</span>
+              <strong class="vital-value">{{ caseItem.parsedClinical?.vitals?.avpu }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Triage Nurse Clinical Notes -->
+        <div class="clinical-section notes-section" *ngIf="caseItem.parsedClinical?.triageNotes">
+          <div class="section-label">
+            <span class="label-icon">👩‍⚕️</span> Triage Nurse Assessment &amp; Instructions
+          </div>
+          <div class="clinical-notes-card">
+            <p>{{ caseItem.parsedClinical?.triageNotes }}</p>
+          </div>
+        </div>
+
+        <!-- Section 4: Operational Specs -->
+        <div class="card-footer-specs">
+          <div class="spec-item">
+            <span class="spec-label">Assigned Bed:</span>
+            <span class="spec-value">{{ caseItem.bedNumber ? ('Bed ' + caseItem.bedNumber) : 'Ward Bed' }}</span>
+          </div>
+          <div class="spec-item" *ngIf="caseItem.pickupAddress">
+            <span class="spec-label">Origin:</span>
+            <span class="spec-value">{{ caseItem.pickupAddress }}</span>
+          </div>
+        </div>
+
+        <!-- Card Action: Discharge Button -->
         <div class="case-actions">
           <button
             type="button"
@@ -65,16 +161,23 @@
             (click)="openDischargeModal(caseItem)"
             [disabled]="dischargingIncident === caseItem.incidentNumber"
           >
-            📋 Process Discharge &amp; Free Bed
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+            <span>Process Discharge &amp; Free Bed</span>
           </button>
         </div>
       </article>
     </div>
 
+    <!-- Empty State -->
     <div class="empty-state" *ngIf="!loading && !cases.length">
-      <span class="empty-icon">✅</span>
+      <div class="empty-icon-wrap">✅</div>
       <h3>All Beds in this Ward are Free or Handled</h3>
-      <p>There are no active patients occupying beds awaiting discharge at this facility.</p>
+      <p>There are currently no active patients occupying beds awaiting discharge at this facility.</p>
     </div>
   </section>
 
@@ -82,16 +185,57 @@
   <div class="modal-backdrop" *ngIf="selectedCaseForDischarge">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3>📋 Finalize Patient Discharge</h3>
+        <div class="modal-title-group">
+          <h3>📋 Finalize Patient Discharge</h3>
+          <p>Review clinical details and clear bed for central emergency dispatch</p>
+        </div>
         <button type="button" class="btn-close" (click)="closeDischargeModal()">✕</button>
       </div>
 
       <div class="modal-body">
-        <div class="modal-patient-info">
-          <p><strong>Patient:</strong> {{ selectedCaseForDischarge.patientName }} ({{ selectedCaseForDischarge.incidentNumber }})</p>
-          <p><strong>Bed to be freed:</strong> <span class="bed-highlight">{{ selectedCaseForDischarge.bedNumber ? ('Bed ' + selectedCaseForDischarge.bedNumber) : 'Occupied Bed' }}</span></p>
+        <!-- Patient Clinical Summary Inside Modal -->
+        <div class="modal-patient-card">
+          <div class="modal-patient-top">
+            <div>
+              <span class="modal-incident">{{ selectedCaseForDischarge.incidentNumber }}</span>
+              <h4 class="modal-patient-name">{{ selectedCaseForDischarge.patientName }}</h4>
+            </div>
+            <div class="modal-bed-badge">
+              🛏️ {{ selectedCaseForDischarge.bedNumber ? ('Bed #' + selectedCaseForDischarge.bedNumber) : 'Occupied Bed' }}
+            </div>
+          </div>
+
+          <div class="modal-clinical-row">
+            <strong>Chief Complaint:</strong>
+            <span>{{ selectedCaseForDischarge.parsedClinical?.chiefComplaint || selectedCaseForDischarge.incidentReason }}</span>
+          </div>
+
+          <!-- Structured Vitals in Modal if present -->
+          <div class="modal-vitals-strip" *ngIf="selectedCaseForDischarge.parsedClinical?.hasVitals">
+            <span *ngIf="selectedCaseForDischarge.parsedClinical?.vitals?.bp">
+              BP: <strong>{{ selectedCaseForDischarge.parsedClinical?.vitals?.bp }}</strong>
+            </span>
+            <span *ngIf="selectedCaseForDischarge.parsedClinical?.vitals?.hr">
+              HR: <strong>{{ selectedCaseForDischarge.parsedClinical?.vitals?.hr }}</strong>
+            </span>
+            <span *ngIf="selectedCaseForDischarge.parsedClinical?.vitals?.spo2">
+              SpO2: <strong>{{ selectedCaseForDischarge.parsedClinical?.vitals?.spo2 }}</strong>
+            </span>
+            <span *ngIf="selectedCaseForDischarge.parsedClinical?.vitals?.temp">
+              Temp: <strong>{{ selectedCaseForDischarge.parsedClinical?.vitals?.temp }}</strong>
+            </span>
+            <span *ngIf="selectedCaseForDischarge.parsedClinical?.vitals?.avpu">
+              AVPU: <strong>{{ selectedCaseForDischarge.parsedClinical?.vitals?.avpu }}</strong>
+            </span>
+          </div>
+
+          <!-- Triage Note in Modal if present -->
+          <div class="modal-notes-box" *ngIf="selectedCaseForDischarge.parsedClinical?.triageNotes">
+            <strong>👩‍⚕️ Triage Assessment:</strong> {{ selectedCaseForDischarge.parsedClinical?.triageNotes }}
+          </div>
         </div>
 
+        <!-- Form fields -->
         <div class="form-group">
           <label>Discharge Disposition / Outcome <span class="required">*</span></label>
           <select [(ngModel)]="dischargeDisposition">
@@ -104,12 +248,15 @@
           <textarea 
             [(ngModel)]="dischargeNotes" 
             rows="3" 
-            placeholder="Enter clinical condition at discharge, medications prescribed, or referral notes...">
+            placeholder="Enter clinical condition at discharge, medications prescribed, follow-up instructions, or referral hospital...">
           </textarea>
         </div>
 
         <div class="discharge-warning">
-          ⚠️ <strong>Action impact:</strong> Submitting will mark this incident as <em>Resolved</em> and instantly update the bed status to <strong>AVAILABLE</strong> in the central coordination registry so dispatchers can assign new patients.
+          <div class="warning-icon">⚠️</div>
+          <div>
+            <strong>Action Impact:</strong> Submitting will mark this emergency case as <em>Resolved</em> and instantly update the bed status to <strong>AVAILABLE</strong> across the central emergency coordination network.
+          </div>
         </div>
       </div>
 

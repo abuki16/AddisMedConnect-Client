@@ -41,10 +41,12 @@ export interface Bed {
   status: number;
 }
 
+import { ProfileMenuComponent } from '../profile-menu/profile-menu.component';
+
 @Component({
   selector: 'app-triage',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ProfileMenuComponent],
   templateUrl: './triage.component.html',
   styleUrls: ['./triage.component.scss'],
 })

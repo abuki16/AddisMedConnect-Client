@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, ChangeDetectorRef, NgZone, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, NgZone, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -20,6 +20,8 @@ export interface AmbulanceFleetItem {
   lastLocationUpdatedAt?: string | null;
 }
 
+import { ProfileMenuComponent } from '../../components/profile-menu/profile-menu.component';
+
 @Component({
   selector: 'app-ambulance-management',
   standalone: true,
@@ -28,6 +30,7 @@ export interface AmbulanceFleetItem {
     ReactiveFormsModule,
     FormsModule,
     RouterLink,
+    ProfileMenuComponent,
   ],
   templateUrl: './ambulance-management.component.html',
   styleUrl: './ambulance-management.component.scss',

@@ -19,7 +19,7 @@
         &larr; Back to {{ auth.dashboardTitle() }}
       </a>
       <button type="button" class="btn-refresh" (click)="load()">Refresh Users</button>
-      <button type="button" class="btn-logout" (click)="auth.logout()">Sign out</button>
+      <app-profile-menu></app-profile-menu>
     </div>
   </header>
 

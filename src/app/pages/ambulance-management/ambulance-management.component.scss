@@ -15,7 +15,7 @@
 header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   margin-bottom: 2rem;
   padding-bottom: 1.2rem;
   border-bottom: 1px solid #d3e0e6;
@@ -70,8 +70,10 @@ header {
 
   .header-actions {
     display: flex;
+    align-items: center;
     gap: 0.8rem;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
 
     button {
       padding: 0.6rem 1.2rem;
