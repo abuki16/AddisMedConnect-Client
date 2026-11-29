@@ -64,17 +64,9 @@ The system enforces strict **Role-Based Access Control (RBAC)** across five dist
 
 ---
 
-## 🔑 Demo Credentials for Reviewers
+## 🔒 Access & Security Policy
 
-Hiring teams and evaluators can test any operational workflow using these pre-seeded institutional accounts:
-
-| Role | Email / Staff ID | Password | Portal View |
-| :--- | :--- | :--- | :--- |
-| **907 Dispatcher** | `dispatcher@addismedconnect.et` | `ChangeMe123!` | Incident Dispatch Console & City Map |
-| **Triage Nurse** | `triage@addismedconnect.et` | `ChangeMe123!` | Clinical Intake & Live Bed Grid |
-| **Ambulance Driver** | `driver@addismedconnect.et` | `ChangeMe123!` | GPS Telemetry & Navigation Panel |
-| **Discharge Clerk** | `discharge@addismedconnect.et` | `ChangeMe123!` | Bed Flow & Sanitation Turnover Queue |
-| **System Admin** | `admin@addismedconnect.et` | `ChangeMe123!` | Executive Oversight & Support Tickets |
+AddisMedConnect enforces strict institutional access control. Accounts are provisioned exclusively by authorized Hospital IT Administrators. Public registration is closed to maintain clinical data integrity and patient telemetry compliance. Evaluation access can be granted upon institutional request.
 
 ---
 
