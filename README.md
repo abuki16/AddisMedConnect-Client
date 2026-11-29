@@ -12,11 +12,9 @@ A real-time metropolitan emergency medical dispatch, bed coordination, and ambul
 
 ---
 
-## Live Deployments
+## Live Application
 
-- **Web Application**: [https://addismedconnect.netlify.app](https://addismedconnect.netlify.app)
-- **Backend API Engine**: [https://addismedconnect-server.onrender.com](https://addismedconnect-server.onrender.com)
-- **Interactive API Documentation**: [https://addismedconnect-server.onrender.com/scalar/v1](https://addismedconnect-server.onrender.com/scalar/v1)
+- **Web Portal**: [https://addismedconnect.netlify.app](https://addismedconnect.netlify.app)
 
 ---
 
