@@ -12,19 +12,23 @@
     </div>
 
     <div class="gov-apex-actions">
-      <div class="gov-security-pill">
+      <div class="gov-security-pill" title="National Emergency Grid Connected">
         <span class="security-dot"></span>
         <mat-icon class="shield-mini">verified_user</mat-icon>
-        <span>GRID: OPERATIONAL</span>
+        <span class="security-label">GRID: OPERATIONAL</span>
       </div>
 
       <button
         type="button"
         class="btn-apex-signin"
+        [class.is-authenticated]="auth.isLoggedIn()"
         (click)="auth.isLoggedIn() ? continueToDashboard() : openAuthModal()"
+        [attr.aria-label]="auth.isLoggedIn() ? 'Open Command Dashboard' : 'Staff Sign In to Emergency Grid'"
       >
-        <mat-icon>{{ auth.isLoggedIn() ? 'dashboard' : 'login' }}</mat-icon>
-        <span>{{ auth.isLoggedIn() ? 'Dashboard' : 'Staff Sign In' }}</span>
+        <span class="btn-signin-pulse"></span>
+        <mat-icon class="btn-signin-icon">{{ auth.isLoggedIn() ? 'dashboard' : 'lock_open' }}</mat-icon>
+        <span class="btn-signin-text">{{ auth.isLoggedIn() ? 'Open Dashboard' : 'Staff Sign In' }}</span>
+        <mat-icon class="btn-signin-arrow">arrow_forward</mat-icon>
       </button>
     </div>
   </header>

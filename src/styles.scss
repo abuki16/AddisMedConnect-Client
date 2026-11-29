@@ -2,11 +2,26 @@
 @import '@angular/material/prebuilt-themes/azure-blue.css';
 @import 'leaflet/dist/leaflet.css';
 
-/* Universal Box Sizing Reset */
+/* Universal Box Sizing & Responsive Reset */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+  height: auto;
 }
 
 /* Angular Material Snackbar Enhancements */
