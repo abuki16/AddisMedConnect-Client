@@ -1,0 +1,10 @@
+# Netlify Configuration for Angular SPA
+[build]
+  command = "npm run build"
+  publish = "dist/AddisMedConnect-client/browser"
+
+# SPA rewrite rule: Ensures page reloads on /login, /triage, etc. work without 404 errors
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
