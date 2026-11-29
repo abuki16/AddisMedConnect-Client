@@ -3,7 +3,7 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-addismedconnect.netlify.app-007c75?style=flat-square)](https://addismedconnect.netlify.app)
 [![Angular](https://img.shields.io/badge/Angular-v19-DD0031?style=flat-square&logo=angular&logoColor=white)](https://angular.dev/)
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-316192?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-316192?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![SignalR](https://img.shields.io/badge/SignalR-WebSockets-007c75?style=flat-square)](https://dotnet.microsoft.com/apps/aspnet/signalr)
 [![Netlify](https://img.shields.io/badge/Hosting-Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)](https://www.netlify.com/)
 [![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=white)](https://render.com/)
@@ -63,7 +63,7 @@ src/app/
 | **Mapping & GIS** | Leaflet, OpenStreetMap tiles |
 | **Real-Time Client** | `@microsoft/signalr` |
 | **Backend Framework** | ASP.NET Core (.NET 10 Web API, Clean Architecture) |
-| **Database & ORM** | PostgreSQL 16, Entity Framework Core 10 |
+| **Database & ORM** | PostgreSQL 18, Entity Framework Core 10 |
 | **Authentication & Security**| JWT Bearer Tokens, Role-Based Access Control, Rate Limiting |
 | **Deployment & CI/CD** | Netlify (SPA Routing via `netlify.toml`), Render (Docker) |
 
